@@ -1,0 +1,268 @@
+Contexto Geral
+
+Desenvolver uma aplicação web baseada em IA voltada para condomínios residenciais, onde moradores autenticados possam consultar regras, normas e informações do condomínio por meio de perguntas em linguagem natural, sendo respondidos por um agente de IA treinado exclusivamente com documentos daquele condomínio.
+
+A aplicação deve ser multi-tenant, garantindo isolamento total de dados entre condomínios.
+
+🧩 Objetivo Principal
+
+Criar uma plataforma onde:
+
+Cada condomínio possui um Tenant ID exclusivo
+
+Apenas moradores autenticados daquele condomínio acessam suas informações
+
+O agente de IA responde perguntas apenas com base nos documentos do condomínio
+
+Administradores podem gerenciar usuários e documentos
+
+🏗️ Arquitetura Esperada (Alto Nível)
+1. Modelo Multi-Tenant
+
+Cada condomínio = 1 Tenant
+
+Isolamento obrigatório entre tenants
+
+Tenant pode ser identificado por:
+
+tenant_id no banco
+
+Subdomínio (ex: condominioA.app.com)
+
+OU seleção no login
+
+🔐 Autenticação e Controle de Acesso
+Tipos de Usuário
+
+Administrador do Condomínio
+
+Gerencia moradores
+
+Faz upload/atualização de documentos
+
+Visualiza logs e histórico de perguntas
+
+Morador
+
+Apenas consulta informações via IA
+
+Autenticação
+
+Login com:
+
+E-mail
+
+Senha (hash seguro – bcrypt ou argon2)
+
+JWT ou Session-based Auth
+
+Token deve conter:
+
+user_id
+
+tenant_id
+
+role
+
+🔒 Regra crítica: um usuário NUNCA pode acessar dados de outro tenant.
+
+📚 Gestão de Documentos (Base de Conhecimento)
+Tipos de Documentos
+
+Regimento interno
+
+Convenção do condomínio
+
+Comunicados
+
+Atas
+
+Regras específicas (ex: pets, áreas comuns, horários)
+
+Funcionalidades
+
+Upload de documentos (PDF, DOCX, TXT)
+
+Associação obrigatória ao tenant_id
+
+Versionamento (opcional, mas recomendado)
+
+Indexação para IA
+
+🤖 Agente de IA (Core da Aplicação)
+Comportamento do Agente
+
+Responder exclusivamente com base nos documentos do condomínio do usuário
+
+Não inventar respostas (evitar hallucination)
+
+Caso a resposta não exista nos documentos:
+
+Retornar algo como:
+
+“Não encontrei essa informação nos documentos do condomínio. Sugiro verificar com a administração.”
+
+Estratégia Técnica
+
+Utilizar abordagem RAG (Retrieval-Augmented Generation):
+
+Vetorização dos documentos por tenant
+
+Busca semântica antes da geração da resposta
+
+Bases vetoriais separadas por tenant
+
+Ex: namespace por tenant_id
+
+💬 Interface de Perguntas (Chat)
+Funcionalidades
+
+Chat estilo WhatsApp / ChatGPT
+
+Campo de pergunta em linguagem natural
+
+Resposta clara, objetiva e amigável
+
+Histórico de conversas por usuário
+
+Regras
+
+Cada pergunta deve:
+
+Validar o tenant_id
+
+Buscar somente documentos daquele condomínio
+
+🗄️ Banco de Dados (Sugestão de Modelagem)
+Principais Entidades
+
+Tenants
+
+id
+
+nome_condominio
+
+status
+
+Users
+
+id
+
+tenant_id
+
+nome
+
+email
+
+senha_hash
+
+role (ADMIN | MORADOR)
+
+Documents
+
+id
+
+tenant_id
+
+nome
+
+tipo
+
+caminho_arquivo
+
+data_upload
+
+Chats
+
+id
+
+user_id
+
+tenant_id
+
+pergunta
+
+resposta
+
+timestamp
+
+🧪 Requisitos Não Funcionais
+
+🔐 Segurança:
+
+Isolamento de tenants
+
+Criptografia de senhas
+
+Proteção contra acesso indevido
+
+⚡ Performance:
+
+Cache de embeddings
+
+Respostas rápidas (<3s)
+
+📈 Escalabilidade:
+
+Suportar múltiplos condomínios
+
+🧾 Observabilidade:
+
+Logs de perguntas
+
+Erros da IA
+
+Monitoramento de uso
+
+🛠️ Stack Sugerida (Flexível)
+Backend
+
+Node.js / NestJS ou Python (FastAPI)
+
+API REST ou GraphQL
+
+Autenticação JWT
+
+IA
+
+LLM (OpenAI, Azure OpenAI ou similar)
+
+Vector DB (Pinecone, Weaviate, Chroma, Qdrant)
+
+Pipeline RAG
+
+Frontend
+
+React / Next.js
+
+Interface simples e intuitiva
+
+Tela de login
+
+Tela de chat
+
+Painel administrativo
+
+✅ Critérios de Aceite
+
+Um morador só acessa dados do próprio condomínio
+
+O agente de IA responde apenas com base nos documentos corretos
+
+Administrador consegue subir documentos e usuários
+
+Login e autenticação funcionando corretamente
+
+Aplicação preparada para múltiplos condomínios
+
+📌 Observações Finais
+
+O foco principal é:
+
+Segurança
+
+Isolamento de dados
+
+Precisão das respostas da IA
+
+Experiência simples para o morador

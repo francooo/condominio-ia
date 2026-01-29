@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "node:http";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import OpenAI from "openai";
 import { storage } from "./storage";
@@ -25,7 +25,7 @@ interface AuthenticatedRequest extends Request {
 
 function authMiddleware(req: AuthenticatedRequest, res: Response, next: Function) {
   const token = req.headers.authorization?.replace("Bearer ", "");
-  
+
   if (!token) {
     return res.status(401).json({ error: "Authentication required" });
   }
@@ -105,9 +105,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Condominium not found" });
       }
 
-      const existingUser = await storage.getUserByEmail(email);
+      // Verificar se o email já existe NESTE tenant
+      const existingUser = await storage.getUserByEmailAndTenant(email, tenant.id);
       if (existingUser) {
-        return res.status(409).json({ error: "Email already registered" });
+        return res.status(409).json({ error: "Email already registered in this condominium" });
       }
 
       const passwordHash = await bcrypt.hash(password, 10);
@@ -408,7 +409,7 @@ ${documentContext || "Nenhum documento cadastrado ainda."}`;
     try {
       // Check if demo tenant exists
       let tenant = await storage.getTenantBySlug("demo");
-      
+
       if (!tenant) {
         tenant = await storage.createTenant({
           name: "Condominio Exemplo",

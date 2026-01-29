@@ -139,6 +139,18 @@ export default function LoginScreen() {
             Esqueceu sua senha?
           </ThemedText>
         </Pressable>
+
+        <Pressable
+          style={styles.registerButton}
+          onPress={() => {
+            // TODO: Navigate to register screen
+            console.log('Navigate to register');
+          }}
+        >
+          <ThemedText type="link" style={{ color: theme.link }}>
+            Cadastrar-se
+          </ThemedText>
+        </Pressable>
       </View>
 
       <View style={styles.footer}>
@@ -146,7 +158,7 @@ export default function LoginScreen() {
           type="small"
           style={[styles.footerText, { color: theme.textSecondary }]}
         >
-          Nao tem uma conta? Entre em contato com a administracao do seu
+          Precisa de ajuda? Entre em contato com a administracao do seu
           condominio.
         </ThemedText>
       </View>
@@ -204,6 +216,10 @@ const styles = StyleSheet.create({
   forgotPassword: {
     alignItems: "center",
     marginTop: Spacing.xl,
+  },
+  registerButton: {
+    alignItems: "center",
+    marginTop: Spacing.md,
   },
   footer: {
     marginTop: Spacing["4xl"],

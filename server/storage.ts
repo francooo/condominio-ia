@@ -14,10 +14,10 @@ import {
   type InsertChat,
   type Message,
   type InsertMessage,
-} from "@shared/schema";
+} from "../shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql } from "drizzle-orm";
-import bcrypt from "bcrypt";
+import bcrypt from "bcryptjs";
 
 export interface IStorage {
   // Tenants
@@ -28,6 +28,7 @@ export interface IStorage {
   // Users
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByEmailAndTenant(email: string, tenantId: number): Promise<User | undefined>;
   getUsersByTenant(tenantId: number): Promise<User[]>;
   createUser(user: InsertUser): Promise<User>;
   validatePassword(email: string, password: string): Promise<User | null>;
@@ -84,6 +85,13 @@ export class DatabaseStorage implements IStorage {
 
   async getUserByEmail(email: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user || undefined;
+  }
+
+  async getUserByEmailAndTenant(email: string, tenantId: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(
+      and(eq(users.email, email), eq(users.tenantId, tenantId))
+    );
     return user || undefined;
   }
 
@@ -177,13 +185,13 @@ export class DatabaseStorage implements IStorage {
 
   async createMessage(message: InsertMessage): Promise<Message> {
     const [created] = await db.insert(messages).values(message).returning();
-    
+
     // Update chat's updatedAt
     await db
       .update(chats)
       .set({ updatedAt: new Date() })
       .where(eq(chats.id, message.chatId));
-    
+
     return created;
   }
 
